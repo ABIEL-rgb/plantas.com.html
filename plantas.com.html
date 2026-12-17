@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLANTAS.COM — Plants vs. Zombies 1 | Enciclopedia RGB</title>
+<meta name="description" content="PLANTAS.COM: enciclopedia fan de Plants vs. Zombies 1 con índice de plantas y zombis, fichas, habilidades y enlaces oficiales.">
+<style>
+  :root{
+    --negro:#050505; --negro2:#0b0b0f; --tarjeta:#111118;
+    --texto:#ffffff; --suave:#b8b8c7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--negro); color:var(--texto);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    overflow-x:hidden; cursor:none;
+  }
+  a,button,label{cursor:none}
+  ::selection{background:#ff2fb3;color:#fff}
+
+  /* ===== Ratón RGB ANIMADO: centro negro + anillo arcoíris que gira, cambia de color y pulsa ===== */
+  #cursorNegro{
+    position:fixed; left:0; top:0; width:22px; height:22px; border-radius:50%;
+    background:#000; pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 16px hsla(320,100%,60%,.9);
+    animation:cursorPulso .9s ease-in-out infinite alternate, cursorHue 2.5s linear infinite;
+    transition:width .18s,height .18s;
+  }
+  /* Anillo arcoíris girando alrededor del ratón negro */
+  #cursorNegro::before{
+    content:""; position:absolute; inset:-8px; border-radius:50%;
+    background:conic-gradient(#ff004c,#ff8a00,#ffee00,#39ff6a,#00cfff,#7a5cff,#ff004c);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+    animation:cursorGirar 1.4s linear infinite;
+  }
+  /* Punto central negro brillante */
+  #cursorNegro::after{
+    content:""; position:absolute; inset:5px; border-radius:50%; background:#000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  #cursorNegro.grande{width:36px;height:36px}
+  @keyframes cursorGirar{to{transform:rotate(360deg)}}
+  @keyframes cursorHue{to{filter:hue-rotate(360deg)}}
+  @keyframes cursorPulso{from{scale:1}to{scale:1.18}}
+  /* Estela arcoíris que deja el ratón al moverse */
+  .estela-rgb{
+    position:fixed; width:12px; height:12px; border-radius:50%; pointer-events:none; z-index:9998;
+    transform:translate(-50%,-50%); animation:estelaFade .65s ease-out forwards;
+  }
+  @keyframes estelaFade{to{transform:translate(-50%,-50%) scale(.1);opacity:0}}
+  @media (hover:none){ body,a,button{cursor:auto} #cursorNegro{display:none} .estela-rgb{display:none} }
+  @media (prefers-reduced-motion:reduce){ #cursorNegro,#cursorNegro::before{animation:none} .estela-rgb{display:none} }
+
+  /* ===== Borde RGB arcoíris animado para tarjetas y botones ===== */
+  .rgb{
+    position:relative; border-radius:20px; padding:3px;
+    background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#39ff6a,#00cfff,#7a5cff,#ff004c);
+    background-size:300% 100%; animation:rgbMove 4s linear infinite;
+  }
+  .rgb-interno{background:var(--tarjeta);border-radius:17px;height:100%}
+  @keyframes rgbMove{to{background-position:300% 0}}
+  .titulo-rgb{
+    background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#39ff6a,#00cfff,#b26bff,#ff004c);
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:rgbMove 5s linear infinite;
+  }
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(5,5,5,.92); backdrop-filter:blur(10px);
+    border-bottom:3px solid transparent;
+    border-image:linear-gradient(90deg,#ff004c,#ffee00,#39ff6a,#00cfff,#ff004c) 1;
+  }
+  .nav{max-width:1120px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logo{font-weight:900;font-size:1.15rem}
+  .nav nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+  .nav nav a{color:var(--suave);text-decoration:none;font-weight:600}
+  .nav nav a:hover{color:#fff}
+  .btn-descargar-nav{
+    background:#000;color:#fff;border:2px solid transparent;border-radius:999px;padding:9px 18px;font-weight:800;text-decoration:none;
+    background-image:linear-gradient(#000,#000),linear-gradient(90deg,#ff004c,#ffee00,#39ff6a,#00cfff,#ff004c);
+    background-origin:border-box;background-clip:padding-box,border-box;background-size:auto,300% 100%;
+    animation:rgbMove 4s linear infinite;
+  }
+
+  .hero{max-width:1120px;margin:auto;padding:56px 20px 30px;text-align:center}
+  .badge{display:inline-block;padding:7px 16px;border-radius:999px;background:#15151f;color:#d9ffe2;font-weight:700;font-size:.85rem;border:1px solid #2b2b3a}
+  h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.02;margin:18px 0 14px;font-weight:1000;letter-spacing:-.02em}
+  .sub{color:var(--suave);font-size:1.12rem;max-width:720px;margin:0 auto 10px;line-height:1.6}
+  .emoji-hero{font-size:clamp(3rem,8vw,5.2rem);letter-spacing:.08em;margin:10px 0}
+  .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+  .stat{background:#101018;border-radius:14px;padding:12px 18px;min-width:140px}
+  .stat b{display:block;font-size:1.25rem}
+  .stat span{color:var(--suave);font-size:.82rem}
+
+  /* Plataformas */
+  #descargar{max-width:1120px;margin:auto;padding:30px 20px 10px}
+  .seccion-titulo{text-align:center;font-size:clamp(1.7rem,4vw,2.5rem);margin-bottom:8px}
+  .seccion-sub{text-align:center;color:var(--suave);margin-bottom:26px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .plataforma .rgb-interno{padding:26px 22px;text-align:center}
+  .icono{font-size:3.2rem;margin-bottom:10px}
+  .plataforma h3{font-size:1.45rem;margin-bottom:6px}
+  .plataforma p{color:var(--suave);line-height:1.55;margin-bottom:18px;min-height:66px}
+  .btn{
+    display:block;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:1.05rem;
+    padding:15px 18px;border-radius:14px;background:#000;border:3px solid transparent;
+    background-image:linear-gradient(#000,#000),linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#39ff6a,#00cfff,#7a5cff,#ff004c);
+    background-origin:border-box;background-clip:padding-box,border-box;background-size:auto,300% 100%;
+    animation:rgbMove 3.5s linear infinite; transition:transform .15s;
+  }
+  .btn:hover{transform:translateY(-3px) scale(1.02)}
+  .nota{font-size:.78rem;color:#8f8fa3;margin-top:12px}
+  .oficial{display:inline-block;margin-top:10px;font-size:.78rem;font-weight:800;color:#7dff9e;border:1px solid #1f4d2c;background:#0d2014;padding:5px 10px;border-radius:999px}
+
+  /* Mini-juego */
+  #minijuego{max-width:900px;margin:auto;padding:46px 20px 10px;text-align:center}
+  .semillas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+  .semilla{
+    background:#111118;color:#fff;border:3px solid #2c2c3d;border-radius:16px;padding:12px 14px;
+    font-size:1rem;font-weight:800;
+  }
+  .semilla.sel{
+    border-color:transparent;
+    background-image:linear-gradient(#111118,#111118),linear-gradient(90deg,#ff004c,#ffee00,#39ff6a,#00cfff,#ff004c);
+    background-origin:border-box;background-clip:padding-box,border-box;background-size:auto,300% 100%;
+    animation:rgbMove 3s linear infinite;
+  }
+  .jardin{
+    display:grid;grid-template-columns:repeat(9,1fr);gap:6px;background:#07150a;border-radius:18px;padding:14px;
+    border:3px solid transparent;
+    background-image:linear-gradient(#07150a,#07150a),linear-gradient(90deg,#39ff6a,#ffee00,#ff8a00,#ff004c,#00cfff);
+    background-origin:border-box;background-clip:padding-box,border-box;background-size:auto,300% 100%;
+    animation:rgbMove 5s linear infinite;
+  }
+  .celda{aspect-ratio:1;background:#12351b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,4vw,2rem)}
+  .celda:nth-child(even){background:#174522}
+  #mensajeJuego{margin-top:14px;color:#ffe27a;font-weight:700;min-height:24px}
+
+  /* Personajes / modos */
+  .seccion{max-width:1120px;margin:auto;padding:46px 20px 6px}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:24px}
+  .personaje .rgb-interno{padding:22px;text-align:center}
+  .personaje .cara{font-size:3.4rem}
+  .personaje h3{margin:10px 0 6px}
+  .personaje p{color:var(--suave);line-height:1.5;font-size:.93rem}
+
+  /* Pasos + requisitos */
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:24px}
+  .paso .rgb-interno{padding:22px}
+  .paso .num{
+    width:42px;height:42px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;
+    font-weight:1000;margin-bottom:12px;border:3px solid transparent;
+    background-image:linear-gradient(#000,#000),linear-gradient(90deg,#ff004c,#ffee00,#39ff6a,#00cfff);
+    background-origin:border-box;background-clip:padding-box,border-box;background-size:auto,300% 100%;
+    animation:rgbMove 4s linear infinite;
+  }
+  .paso p{color:var(--suave);line-height:1.55;margin-top:6px}
+  table{width:100%;border-collapse:collapse;margin-top:22px;overflow:hidden;border-radius:16px}
+  th,td{padding:14px;text-align:left;border-bottom:1px solid #23232f}
+  th{background:#171724}
+  td{color:var(--suave);background:#0d0d14}
+  .tabla-env{overflow-x:auto}
+
+  /* FAQ */
+  details{background:#101018;border-radius:14px;padding:16px 18px;margin-top:12px;border:2px solid #22222f}
+  details:hover{border-color:#3a3a52}
+  summary{font-weight:800;cursor:none}
+  details p{color:var(--suave);margin-top:10px;line-height:1.6}
+
+  /* Créditos */
+  .credito .rgb-interno{padding:24px 20px;text-align:center}
+  .credito .avatar{font-size:3rem;margin-bottom:8px}
+  .credito h3{margin-bottom:6px}
+  .credito .rol{display:inline-block;font-size:.78rem;font-weight:800;color:#ffe27a;border:1px solid #554411;background:#221a05;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .credito p{color:var(--suave);line-height:1.55;font-size:.93rem}
+  .credito a{color:#7dff9e;font-weight:700}
+  .foto-credito{width:112px;height:112px;object-fit:cover;object-position:top center;border-radius:50%;margin:2px auto 10px;display:block;border:4px solid #ff2fb3;box-shadow:0 0 18px rgba(255,47,179,.65)}
+  .creditos-destacados{display:grid;grid-template-columns:1fr 1.6fr;gap:20px;margin-top:24px}
+  @media(max-width:760px){.creditos-destacados{grid-template-columns:1fr}}
+  .creditos-destacados figure{margin:0}
+  .creditos-destacados figcaption{color:var(--suave);font-size:.82rem;margin-top:10px;line-height:1.5;text-align:center}
+  .creditos-destacados figcaption a{color:#7dff9e}
+  .foto-grande{width:100%;height:300px;object-fit:cover;object-position:top center;border-radius:14px;display:block}
+  .dibujo-equipo{width:100%;height:auto;border-radius:14px;display:block;background:#17102a}
+  .linea-tiempo{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;color:var(--suave);font-size:.9rem}
+  .linea-tiempo span{background:#101018;padding:8px 14px;border-radius:999px}
+  .linea-tiempo b{color:#fff}
+
+  footer{max-width:1120px;margin:auto;padding:40px 20px 50px;text-align:center;color:#8f8fa3;line-height:1.6}
+  .footer-rgb{height:4px;border-radius:99px;margin-bottom:26px;
+    background:linear-gradient(90deg,#ff004c,#ff8a00,#ffee00,#39ff6a,#00cfff,#7a5cff,#ff004c);
+    background-size:300% 100%;animation:rgbMove 4s linear infinite}
+  @media(max-width:640px){ .jardin{gap:4px;padding:8px} }
+
+  /* Enciclopedia PLANTAS.COM */
+  .catalogo-controles{max-width:820px;margin:20px auto 24px;text-align:center}
+  #buscadorCatalogo{width:min(100%,620px);padding:15px 18px;border-radius:14px;border:2px solid #39394a;background:#101018;color:#fff;font:inherit;outline:none}
+  #buscadorCatalogo:focus{border-color:#39ff6a;box-shadow:0 0 16px rgba(57,255,106,.2)}
+  .filtros-catalogo{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .filtro-catalogo{padding:11px 20px;border-radius:999px;background:#111118;color:#fff;border:2px solid #343445;font-weight:850;font:inherit}
+  .filtro-catalogo.activo{border-color:transparent;background:linear-gradient(#111118,#111118) padding-box,linear-gradient(90deg,#ff004c,#ffee00,#39ff6a,#00cfff) border-box}
+  .resultado-catalogo{color:var(--suave);margin-top:12px;font-size:.9rem}
+  .rejilla-enciclopedia{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+  .entrada-personaje{display:flex;align-items:center;gap:14px;min-height:145px;padding:15px;border-radius:17px;background:linear-gradient(135deg,#111118,#171724);border:1px solid #303044;transition:transform .16s,border-color .16s}
+  .entrada-personaje:hover{transform:translateY(-3px);border-color:#39ff6a}
+  .sprite-personaje{width:82px;height:82px;flex:0 0 82px;border-radius:15px;display:grid;place-items:center;background:radial-gradient(circle,#28452d,#101018 70%);font-size:2.8rem;border:1px solid #3b5940}
+  .datos-personaje h3{font-size:1.03rem;margin:5px 0}
+  .datos-personaje p{color:var(--suave);font-size:.85rem;line-height:1.42}
+  .etiqueta-personaje{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:#9dffb5;font-weight:900}
+  .nota-enciclopedia{color:#8f8fa3;font-size:.8rem;line-height:1.55;text-align:center;margin:20px auto 0;max-width:850px}
+  [hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<div id="cursorNegro" aria-hidden="true"></div>
+
+<header>
+  <div class="nav">
+    <div class="logo">🌻 <span class="titulo-rgb">PLANTAS.COM</span></div>
+    <nav>
+      <a href="#descargar">Descargar</a>
+      <a href="#enciclopedia">Enciclopedia</a><a href="#minijuego">Mini-juego</a>
+      <a href="#enciclopedia">Enciclopedia</a><a href="#personajes">Personajes</a>
+      <a href="#requisitos">Requisitos</a>
+      <a href="#faq">FAQ</a>
+      <a href="#creditos">Créditos</a>
+    </nav>
+    <a class="btn-descargar-nav" href="#descargar">⬇ Descargar ahora</a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="badge">🌐 PLANTAS.COM • Enciclopedia fan de Plants vs. Zombies 1</span>
+  <div class="emoji-hero" aria-hidden="true">🌻 🧟 🏡</div>
+  <h1>Defiende tu jardín<br>de los <span class="titulo-rgb">zombies</span></h1>
+  <p class="sub">Planta girasoles, lanzaguisantes y nueces. Detén a las hordas de zombies antes de que lleguen a tu casa.
+  Descarga el juego en <b>Windows, Android e iOS</b> desde las tiendas oficiales.</p>
+  <div class="stats">
+    <div class="stat"><b>49+</b><span>plantas para desbloquear</span></div>
+    <div class="stat"><b>26</b><span>tipos de zombies</span></div>
+    <div class="stat"><b>50+</b><span>niveles de aventura</span></div>
+    <div class="stat"><b>4.0★</b><span>en Google Play</span></div>
+  </div>
+</section>
+
+<section id="descargar">
+  <h2 class="seccion-titulo">⬇ Elige tu plataforma y <span class="titulo-rgb">descarga</span></h2>
+  <p class="seccion-sub">Todos los botones llevan a fuentes oficiales. Sin descargas raras ni archivos desconocidos.</p>
+
+  <div class="grid3">
+    <article class="plataforma rgb"><div class="rgb-interno">
+      <div class="icono">🪟</div><h3>Windows (PC)</h3>
+      <p>La versión clásica remasterizada para ordenador, con gráficos HD y secretos nuevos. Ideal para jugar con ratón. 🖱️</p>
+      <a class="btn" href="https://www.ea.com/es/games/plants-vs-zombies" target="_blank" rel="noopener">⬇ Descargar para Windows</a>
+      <div><span class="oficial">✓ Página oficial de EA</span></div>
+      <div class="nota">También disponible en Steam y EA App según tu región.</div>
+    </div></article>
+
+    <article class="plataforma rgb"><div class="rgb-interno">
+      <div class="icono">🤖</div><h3>Android</h3>
+      <p>Juega en tu móvil o tablet: usa tu arsenal de plantas, reúne monedas y vence a los zombies estés donde estés.</p>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.ea.game.pvzfree_row&amp;hl=es" target="_blank" rel="noopener">⬇ Descargar para Android</a>
+      <div><span class="oficial">✓ Google Play oficial</span></div>
+      <div class="nota">500 M+ descargas • PEGI 7 • Puede tener compras integradas.</div>
+    </div></article>
+
+    <article class="plataforma rgb"><div class="rgb-interno">
+      <div class="icono">🍎</div><h3>iOS (iPhone / iPad)</h3>
+      <p>Descarga Plants vs. Zombies en iPhone y iPad desde la App Store oficial de Apple y protege tu casa desde el sofá.</p>
+      <a class="btn" href="https://apps.apple.com/es/app/plants-vs-zombies/id893677096" target="_blank" rel="noopener">⬇ Descargar para iOS</a>
+      <div><span class="oficial">✓ App Store oficial</span></div>
+      <div class="nota">Ganador de más de 30 premios al Juego del Año.</div>
+    </div></article>
+  </div>
+</section>
+
+
+<section id="enciclopedia" class="seccion">
+  <h2 class="seccion-titulo">📚 Enciclopedia de <span class="titulo-rgb">PLANTAS.COM</span></h2>
+  <p class="seccion-sub">Consulta las fichas del Plants vs. Zombies original. Busca por nombre o filtra por tipo.</p>
+  <div class="catalogo-controles">
+    <input id="buscadorCatalogo" type="search" placeholder="🔎 Buscar una planta o un zombi..." aria-label="Buscar en la enciclopedia">
+    <div class="filtros-catalogo">
+      <button class="filtro-catalogo activo" data-target="plantas">🌱 Plantas (49)</button>
+      <button class="filtro-catalogo" data-target="zombis">🧟 Zombis (26)</button>
+    </div>
+    <p id="resultadoCatalogo" class="resultado-catalogo" aria-live="polite">Mostrando 49 plantas.</p>
+  </div>
+  <div id="catalogoPlantas" class="rejilla-enciclopedia"><article class="entrada-personaje" data-name="girasol" data-category="recurso">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Girasol">🌻</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Recurso</span>
+      <h3>Girasol</h3><p>Produce soles que permiten desplegar más defensas.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="lanzaguisantes" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Lanzaguisantes">🫛</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Lanzaguisantes</h3><p>Dispara guisantes en línea recta contra los zombis de su carril.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="cerezabomba" data-category="explosiva">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Cerezabomba">🍒</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Explosiva</span>
+      <h3>Cerezabomba</h3><p>Explota al poco de plantarse y daña a los enemigos cercanos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="nuez" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Nuez">🥜</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Nuez</h3><p>Resiste numerosos ataques y sirve como barrera defensiva.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="patatapum" data-category="explosiva">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Patatapum">🥔</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Explosiva</span>
+      <h3>Patatapum</h3><p>Se arma bajo tierra y explota cuando un zombi se acerca demasiado.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="hielaguisantes" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Hielaguisantes">🫛❄️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Hielaguisantes</h3><p>Lanza guisantes helados que ralentizan el avance de los zombis.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zampalga" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zampalga">🌱</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Zampalga</h3><p>Atrapa y engulle a un zombi cercano, pero tarda en volver a estar lista.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="repetidora" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Repetidora">🌿</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Repetidora</h3><p>Dispara dos guisantes seguidos por cada ataque.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="humoseta" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Humoseta">🍄</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Humoseta</h3><p>Ataca con una nube de humo que atraviesa ciertas defensas de los zombis.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta solar" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta solar">🌙</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Seta solar</h3><p>Produce soles; al principio genera cantidades pequeñas.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta fumigadora" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta fumigadora">🍄💨</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Seta fumigadora</h3><p>Lanza una nube de humo que alcanza a varios enemigos en su carril.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="come lápidas" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Come lápidas">🪦</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Come lápidas</h3><p>Retira las lápidas del césped para recuperar espacio de plantación.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="hipnoseta" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Hipnoseta">😵</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Hipnoseta</h3><p>Al ser comida, hace que el zombi cambie de bando y ataque a otros zombis.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta asustadiza" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta asustadiza">🍄</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Seta asustadiza</h3><p>Ataca desde lejos, pero se esconde cuando un enemigo se aproxima demasiado.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="hielaseta" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Hielaseta">❄️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Hielaseta</h3><p>Congela temporalmente a los zombis que están en pantalla.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta desastre" data-category="noche">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta desastre">💥</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Noche</span>
+      <h3>Seta desastre</h3><p>Provoca una explosión enorme que afecta a una amplia zona.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="nenúfar" data-category="acuática">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Nenúfar">🪷</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Acuática</span>
+      <h3>Nenúfar</h3><p>Permite colocar plantas sobre el agua de la piscina.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="calabaza" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Calabaza">🎃</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Calabaza</h3><p>Protege la planta colocada dentro de ella absorbiendo impactos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="tresguisantes" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Tresguisantes">🌿</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Tresguisantes</h3><p>Dispara guisantes hacia tres carriles: el suyo y los dos adyacentes.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="algas enredaderas" data-category="acuática">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Algas enredaderas">🌊</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Acuática</span>
+      <h3>Algas enredaderas</h3><p>Arrastra bajo el agua a un zombi que se encuentre cerca.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="jalapeño" data-category="explosiva">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Jalapeño">🌶️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Explosiva</span>
+      <h3>Jalapeño</h3><p>Limpia de zombis todo un carril mediante una llamarada.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="pinchohierba" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Pinchohierba">🌵</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Pinchohierba</h3><p>Daña a los zombis que caminan sobre su casilla y no puede ser mordida normalmente.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="lanzafuego" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Lanzafuego">🔥</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Lanzafuego</h3><p>Convierte los guisantes que pasan por delante en proyectiles de fuego.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="nuez alta" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Nuez alta">🛡️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Nuez alta</h3><p>Es una barrera muy resistente que detiene a los zombis saltadores.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta marina" data-category="acuática">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta marina">🍄🌊</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Acuática</span>
+      <h3>Seta marina</h3><p>Ataca a corta distancia y puede plantarse directamente en el agua.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="planterna" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Planterna">🏮</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Planterna</h3><p>Ilumina la niebla para que puedas ver mejor el terreno.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="cactus" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Cactus">🌵</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Cactus</h3><p>Dispara espinas y también puede alcanzar a los zombis que flotan con globos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="blover" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Blover">🍃</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Blover</h3><p>Sopla y elimina la niebla y los zombis que estén volando con globos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="partesetas" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Partesetas">🌿</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Partesetas</h3><p>Dispara hacia delante y hacia atrás para cubrir ambos lados.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="carambola" data-category="ataque">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Carambola">⭐</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Ataque</span>
+      <h3>Carambola</h3><p>Lanza estrellas en varias direcciones alrededor de su posición.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="calabaza" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Calabaza">🎃</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Calabaza</h3><p>Protege a la planta colocada dentro de ella absorbiendo impactos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta magnética" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta magnética">🧲</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Seta magnética</h3><p>Atrae objetos metálicos de los zombis y los deja sin parte de su equipo.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="repollo-pulta" data-category="tejado">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Repollo-pulta">🥬</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Tejado</span>
+      <h3>Repollo-pulta</h3><p>Lanza repollos por encima de obstáculos y ataca a los zombis.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="maceta" data-category="tejado">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Maceta">🪴</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Tejado</span>
+      <h3>Maceta</h3><p>Permite plantar en las zonas del tejado donde no hay tierra.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="maíz-pulta" data-category="tejado">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Maíz-pulta">🌽</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Tejado</span>
+      <h3>Maíz-pulta</h3><p>Lanza granos de maíz y, ocasionalmente, bloques de mantequilla que frenan.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="grano de café" data-category="apoyo">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Grano de café">☕</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Apoyo</span>
+      <h3>Grano de café</h3><p>Despierta a las setas durante los niveles de día.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="ajo" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Ajo">🧄</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Ajo</h3><p>Desvía a los zombis hacia otro carril cuando lo muerden.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="paraguas" data-category="defensa">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Paraguas">☂️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Defensa</span>
+      <h3>Paraguas</h3><p>Protege las plantas cercanas de ciertos ataques que caen desde arriba.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="caléndula" data-category="recurso">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Caléndula">🌼</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Recurso</span>
+      <h3>Caléndula</h3><p>Produce monedas que puedes recoger para conseguir dinero.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="sandía-pulta" data-category="tejado">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Sandía-pulta">🍉</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Tejado</span>
+      <h3>Sandía-pulta</h3><p>Lanza sandías que causan daño por impacto y afectan a enemigos cercanos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="guisantralladora" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Guisantralladora">🌱</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Guisantralladora</h3><p>Dispara una ráfaga de cuatro guisantes por ataque.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="girasol doble" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Girasol doble">🌻🌻</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Girasol doble</h3><p>Produce el doble de soles que un girasol normal.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="seta globo" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Seta globo">🍄💜</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Seta globo</h3><p>Ataca a los zombis cercanos con nubes de humo en varias direcciones.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="cola de gato" data-category="acuática">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Cola de gato">🐱</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Acuática</span>
+      <h3>Cola de gato</h3><p>Dispara púas dirigidas que persiguen a los zombis desde cualquier carril.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="sandía invernal" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Sandía invernal">🍉❄️</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Sandía invernal</h3><p>Lanza sandías heladas que dañan y ralentizan a grupos de zombis.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="imán de oro" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Imán de oro">🧲💰</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Imán de oro</h3><p>Recoge automáticamente monedas y otros objetos metálicos valiosos.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="pinchorroca" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Pinchorroca">🪨</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Pinchorroca</h3><p>Versión más resistente de Pinchohierba que causa daño a los zombis que la pisan.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="cañón de mazorcas" data-category="mejora">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Cañón de mazorcas">🌽💣</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Mejora</span>
+      <h3>Cañón de mazorcas</h3><p>Permite lanzar una gran mazorca explosiva a un punto elegido del jardín.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="imitadora" data-category="especial">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Imitadora">🎭</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Especial</span>
+      <h3>Imitadora</h3><p>Copia una planta seleccionada para poder llevar dos ejemplares de la misma planta.</p></div>
+    </article></div>
+  <div id="catalogoZombis" class="rejilla-enciclopedia" hidden><article class="entrada-personaje" data-name="zombi normal" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi normal">🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi normal</h3><p>El enemigo básico: avanza lentamente e intenta comerse las plantas.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi abanderado" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi abanderado">🚩🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi abanderado</h3><p>Lleva una bandera y anuncia el comienzo de una oleada.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con cono" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con cono">🚧🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con cono</h3><p>Su cono le proporciona protección adicional frente a los ataques.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi saltador de pértiga" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi saltador de pértiga">🤸🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi saltador de pértiga</h3><p>Utiliza una pértiga para saltar por encima de la primera planta que encuentra.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con cubo" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con cubo">🪣🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con cubo</h3><p>Su cubo metálico le da una resistencia considerable.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi lector de periódico" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi lector de periódico">📰🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi lector de periódico</h3><p>Avanza protegido por su periódico; al perderlo, se enfurece y acelera.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con puerta" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con puerta">🚪🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con puerta</h3><p>Se cubre con una puerta metálica que bloquea muchos proyectiles.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi jugador de fútbol" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi jugador de fútbol">🏈🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi jugador de fútbol</h3><p>Corre con rapidez y posee una gran resistencia.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi bailarín" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi bailarín">🕺🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi bailarín</h3><p>Avanza acompañado por un grupo de bailarines de apoyo.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="bailarín de apoyo" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Bailarín de apoyo">💃🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Bailarín de apoyo</h3><p>Acompaña al zombi bailarín y aparece a su alrededor.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi patito" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi patito">🦆🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi patito</h3><p>Flota en el agua dentro de un flotador.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi buceador" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi buceador">🤿🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi buceador</h3><p>Se sumerge en la piscina y evita muchos ataques mientras nada.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zomboni" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zomboni">🧊🚜</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zomboni</h3><p>Conduce una máquina que deja una pista de hielo a su paso.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="equipo de bobsleigh zombi" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Equipo de bobsleigh zombi">🛷🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Equipo de bobsleigh zombi</h3><p>Un grupo de zombis que se desplaza sobre una pista de hielo.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi delfín" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi delfín">🐬🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi delfín</h3><p>Salta sobre una planta acuática mientras monta un delfín.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con caja sorpresa" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con caja sorpresa">🎁🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con caja sorpresa</h3><p>Lleva una caja que puede explotar cuando se activa.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con globo" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con globo">🎈🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con globo</h3><p>Flota por encima de las defensas terrestres.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi minero" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi minero">⛏️🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi minero</h3><p>Excava bajo el jardín y puede aparecer por la parte trasera.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi saltador" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi saltador">🦘🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi saltador</h3><p>Usa un pogo para saltar sobre las plantas y avanzar rápidamente.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi yeti" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi yeti">❄️🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi yeti</h3><p>Un visitante poco común que aparece durante un tiempo limitado.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi de bungee" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi de bungee">🪂🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi de bungee</h3><p>Desciende desde arriba para llevarse una planta del jardín.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi con escalera" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi con escalera">🪜🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi con escalera</h3><p>Coloca una escalera sobre una defensa para que otros zombis puedan superarla.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="zombi lanzador de catapulta" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Zombi lanzador de catapulta">🏀🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Zombi lanzador de catapulta</h3><p>Lanza balones desde lejos hacia las plantas del jardín.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="gargantúa" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Gargantúa">👹🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Gargantúa</h3><p>Un enemigo enorme y muy resistente que golpea las defensas con fuerza.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="diablillo" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Diablillo">👶🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Diablillo</h3><p>Un zombi pequeño que puede ser lanzado por enemigos más grandes.</p></div>
+    </article>
+<article class="entrada-personaje" data-name="dr. zombi" data-category="zombi">
+      <div class="sprite-personaje" role="img" aria-label="Icono representativo de Dr. Zombi">🧑‍🔬🧟</div>
+      <div class="datos-personaje"><span class="etiqueta-personaje">Zombi</span>
+      <h3>Dr. Zombi</h3><p>El jefe final, que aparece pilotando una enorme máquina en el tejado.</p></div>
+    </article></div>
+  <p class="nota-enciclopedia">Nota sobre las imágenes: este archivo HTML no incluía la carpeta de sprites del juego. Por ahora cada ficha lleva un icono ilustrativo; si adjuntas los sprites originales que tengas, puedo colocarlos en estas fichas. Las descripciones están redactadas de nuevo y no son transcripciones del texto del juego.</p>
+</section>
+
+<section id="minijuego">
+  <h2 class="seccion-titulo">🌱 Prueba un <span class="titulo-rgb">mini-juego</span> aquí mismo</h2>
+  <p class="seccion-sub">Elige una semilla y toca las casillas del jardín para plantar. ¡Los zombies vienen por la derecha! 🧟➡</p>
+  <div class="semillas" role="group" aria-label="Elegir planta">
+    <button class="semilla sel" data-planta="🌻">🌻 Girasol · 50 ☀️</button>
+    <button class="semilla" data-planta="🫛">🫛 Lanzaguisantes · 100 ☀️</button>
+    <button class="semilla" data-planta="🥜">🥜 Nuez · 50 ☀️</button>
+    <button class="semilla" data-planta="🍒">🍒 Cereza · 150 ☀️</button>
+    <button class="semilla" data-planta="❄️">❄️ Hielo · 175 ☀️</button>
+  </div>
+  <div class="jardin" id="jardin" aria-label="Jardín interactivo"></div>
+  <p id="mensajeJuego">☀️ Tienes 200 soles. ¡Planta un girasol para empezar!</p>
+</section>
+
+<section id="personajes" class="seccion">
+  <h2 class="seccion-titulo">⭐ Conoce a tus <span class="titulo-rgb">héroes y villanos</span></h2>
+  <div class="grid4">
+    <article class="personaje rgb"><div class="rgb-interno"><div class="cara">🌻</div><h3>Girasol</h3><p>Genera soles extra para que puedas plantar más defensas. La base de toda buena estrategia.</p></div></article>
+    <article class="personaje rgb"><div class="rgb-interno"><div class="cara">🫛</div><h3>Lanzaguisantes</h3><p>Dispara guisantes sin parar contra los zombies que avanzan por su fila. Fiable y adorable.</p></div></article>
+    <article class="personaje rgb"><div class="rgb-interno"><div class="cara">🥜</div><h3>Nuez</h3><p>Un muro viviente con mucha paciencia. Aguanta los mordiscos mientras tus plantas atacan.</p></div></article>
+    <article class="personaje rgb"><div class="rgb-interno"><div class="cara">🧟</div><h3>Zombie</h3><p>Quiere… tus cerebros. 🧠 Lento pero constante. ¡No dejes que cruce tu jardín!</p></div></article>
+  </div>
+</section>
+
+<section class="seccion">
+  <h2 class="seccion-titulo">📲 Cómo <span class="titulo-rgb">descargar</span> paso a paso</h2>
+  <div class="pasos">
+    <article class="paso rgb"><div class="rgb-interno"><div class="num">1</div><h3>Elige plataforma</h3><p>Windows, Android o iOS. Toca el botón RGB de tu sistema.</p></div></article>
+    <article class="paso rgb"><div class="rgb-interno"><div class="num">2</div><h3>Confirma en la tienda oficial</h3><p>Se abrirá EA, Google Play o la App Store. Revisa que sea el editor oficial.</p></div></article>
+    <article class="paso rgb"><div class="rgb-interno"><div class="num">3</div><h3>Instala y juega</h3><p>Descarga, instala y planta tu primera defensa. ¡Los zombies no esperan!</p></div></article>
+  </div>
+</section>
+
+<section id="requisitos" class="seccion">
+  <h2 class="seccion-titulo">💻 Requisitos <span class="titulo-rgb">orientativos</span></h2>
+  <p class="seccion-sub">Consulta siempre la ficha oficial de cada tienda, porque puede variar según la versión y tu región.</p>
+  <div class="tabla-env"><table>
+    <tr><th>Plataforma</th><th>Qué necesitas</th><th>Descarga</th></tr>
+    <tr><td>🪟 Windows</td><td>PC con Windows actualizado y conexión a internet para la descarga</td><td><a href="https://www.ea.com/es/games/plants-vs-zombies" target="_blank" rel="noopener" style="color:#7dff9e">EA oficial ↗</a></td></tr>
+    <tr><td>🤖 Android</td><td>Móvil/tablet Android compatible desde Google Play</td><td><a href="https://play.google.com/store/apps/details?id=com.ea.game.pvzfree_row&amp;hl=es" target="_blank" rel="noopener" style="color:#7dff9e">Google Play ↗</a></td></tr>
+    <tr><td>🍎 iOS</td><td>iPhone o iPad con iOS compatible desde la App Store</td><td><a href="https://apps.apple.com/es/app/plants-vs-zombies/id893677096" target="_blank" rel="noopener" style="color:#7dff9e">App Store ↗</a></td></tr>
+  </table></div>
+</section>
+
+<section id="faq" class="seccion">
+  <h2 class="seccion-titulo">❓ Preguntas <span class="titulo-rgb">frecuentes</span></h2>
+  <details><summary>¿La descarga es oficial?</summary><p>Sí. Todos los botones de esta página llevan a tiendas oficiales (EA, Google Play y App Store). Nunca descargues APKs o instaladores de webs desconocidas: pueden traer virus.</p></details>
+  <details><summary>¿Es gratis?</summary><p>Algunas versiones móviles son gratuitas con compras dentro de la app, y la versión de PC puede ser de pago según la tienda. Revisa el precio en la ficha oficial antes de confirmar.</p></details>
+  <details><summary>¿Puedo jugar en mi móvil y en mi PC?</summary><p>Sí: elige tu plataforma arriba. Cada tienda gestiona su propia instalación y, en algunos casos, tus compras o progreso pueden requerir iniciar sesión con la misma cuenta.</p></details>
+  <details><summary>¿Por qué el ratón se ve negro con borde RGB?</summary><p>¡Porque así lo pediste! 🎨 El cursor de esta web es negro con un anillo arcoíris RGB, igual que los bordes de las tarjetas y botones.</p></details>
+</section>
+
+<section id="creditos" class="seccion">
+  <h2 class="seccion-titulo">🏆 Créditos del <span class="titulo-rgb">juego</span></h2>
+  <p class="seccion-sub">Plantas vs Zombies no sería posible sin estas personas y este estudio. ¡Gracias por crear un clásico! 🌻🧟</p>
+  <div class="creditos-destacados">
+    <figure class="rgb"><div class="rgb-interno" style="padding:14px">
+      <img class="foto-grande" src="data:image/jpeg;base64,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" alt="Foto de George Fan, creador de Plants vs Zombies, sonriendo junto a un portátil">
+      <figcaption><b style="color:#fff">George Fan</b>, creador del juego.<br>Foto: Dean Takahashi (2018), publicada en <a href="https://commons.wikimedia.org/wiki/File:George_Fan_2018_(cropped_1).jpg" target="_blank" rel="noopener">Wikimedia Commons ↗</a> con permiso del autor.</figcaption>
+    </div></figure>
+    <figure class="rgb"><div class="rgb-interno" style="padding:14px">
+      <svg class="dibujo-equipo" viewBox="0 0 640 320" role="img" aria-label="Dibujo ilustrativo de un equipo de desarrolladores trabajando en Plants vs Zombies">
+        <rect width="640" height="320" fill="#17102a"/>
+        <rect x="0" y="230" width="640" height="90" fill="#0d2b16"/>
+        <rect x="28" y="24" width="584" height="52" rx="12" fill="#241243" stroke="#7a5cff" stroke-width="3"/>
+        <text x="320" y="59" text-anchor="middle" font-size="28" font-weight="900" fill="#ffffff" font-family="Arial,sans-serif">POPCAP 🌻 vs 🧟</text>
+        <!-- Persona 1: diseñadora -->
+        <circle cx="105" cy="135" r="30" fill="#f2c29b"/><path d="M75 130 Q105 82 135 130 L135 112 Q105 92 75 112Z" fill="#6b3517"/>
+        <rect x="78" y="163" width="54" height="62" rx="16" fill="#ff8a00"/>
+        <circle cx="95" cy="132" r="3.5" fill="#222"/><circle cx="116" cy="132" r="3.5" fill="#222"/><path d="M96 146 Q105 153 115 146" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Persona 2: desarrollador con gorra señalando la pantalla -->
+        <circle cx="245" cy="130" r="32" fill="#ffd9ad"/><path d="M213 122 Q245 92 277 122 L277 108 Q245 96 213 108Z" fill="#222"/><rect x="238" y="96" width="58" height="12" rx="6" fill="#222"/>
+        <rect x="214" y="160" width="62" height="66" rx="16" fill="#00b3d9"/>
+        <circle cx="234" cy="128" r="3.5" fill="#222"/><circle cx="256" cy="128" r="3.5" fill="#222"/><path d="M235 142 Q245 150 256 142" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M272 178 L322 152" stroke="#ffd9ad" stroke-width="13" stroke-linecap="round"/>
+        <!-- Persona 3: programador -->
+        <circle cx="395" cy="135" r="30" fill="#b97a4e"/><rect x="372" y="122" width="46" height="16" rx="8" fill="none" stroke="#111" stroke-width="3"/>
+        <rect x="368" y="163" width="54" height="62" rx="16" fill="#39ff6a"/>
+        <circle cx="385" cy="133" r="3" fill="#111"/><circle cx="406" cy="133" r="3" fill="#111"/><path d="M386 147 Q395 154 405 147" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Persona 4: artista con tableta -->
+        <circle cx="535" cy="135" r="30" fill="#ffe0bd"/><path d="M505 132 Q535 88 565 132 L565 150 L552 138 L552 120 L518 120 L518 138 L505 150Z" fill="#111"/>
+        <rect x="508" y="163" width="54" height="62" rx="16" fill="#ff2fb3"/>
+        <circle cx="525" cy="133" r="3.5" fill="#222"/><circle cx="546" cy="133" r="3.5" fill="#222"/><path d="M526 147 Q535 154 545 147" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="552" y="176" width="42" height="30" rx="5" fill="#333" transform="rotate(-12 573 191)"/>
+        <!-- Mesa, monitores y jardín -->
+        <rect x="35" y="222" width="570" height="18" rx="8" fill="#4a2b12"/>
+        <rect x="300" y="132" width="86" height="58" rx="8" fill="#0a0a0a" stroke="#00cfff" stroke-width="4"/>
+        <text x="343" y="162" text-anchor="middle" font-size="26">🌻🧟</text>
+        <text x="343" y="184" text-anchor="middle" font-size="11" fill="#7dff9e" font-family="Arial">¡En desarrollo!</text>
+        <rect x="52" y="178" width="74" height="48" rx="7" fill="#0a0a0a" stroke="#ffee00" stroke-width="3"/>
+        <text x="89" y="209" text-anchor="middle" font-size="24">☀️🫛</text>
+        <rect x="500" y="180" width="70" height="44" rx="7" fill="#0a0a0a" stroke="#ff004c" stroke-width="3"/>
+        <text x="535" y="209" text-anchor="middle" font-size="22">🎵🍒</text>
+        <text x="90" y="278" text-anchor="middle" font-size="34">🌻</text><text x="550" y="278" text-anchor="middle" font-size="34">🧟</text>
+        <text x="320" y="300" text-anchor="middle" font-size="17" font-weight="700" fill="#d9d9e8" font-family="Arial">Diseño · Arte · Código · Música — ¡así se hace un clásico!</text>
+      </svg>
+      <figcaption><b style="color:#fff">El equipo de PopCap</b> — dibujo <i>ilustrativo</i> de un equipo de desarrollo creando el juego (no es una foto real del equipo).</figcaption>
+    </div></figure>
+  </div>
+  <div class="grid4">
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">🏢</div><h3>PopCap Games</h3><span class="rol">Estudio desarrollador</span>
+      <p>Estudio que desarrolló y publicó el <b style="color:#fff">Plantas vs Zombies original en 2009</b> para Windows y macOS. Su trabajo dio origen a toda la franquicia.</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <img class="foto-credito" src="data:image/jpeg;base64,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" alt="Foto de George Fan"><h3>George Fan</h3><span class="rol">Creador y diseñador</span>
+      <p>Concibió y diseñó el juego, inspirándose en su anterior título <i>Insaniquarium</i> (2001) y en clásicos como <i>Magic: The Gathering</i> y <i>Warcraft III</i>.</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">🖌️</div><h3>Rich Werner</h3><span class="rol">Artista principal</span>
+      <p>Creador del inconfundible estilo visual: las plantas, los zombies y ese humor que hizo el juego famoso en todo el mundo.</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">💻</div><h3>Tod Semple</h3><span class="rol">Programador</span>
+      <p>Encargado de la programación que hizo funcionar la defensa del jardín: soles, oleadas de zombies, niveles y sistemas del juego.</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">🎵</div><h3>Laura Shigihara</h3><span class="rol">Compositora</span>
+      <p>Compositora de la banda sonora original. Su música, incluida la famosa canción de Crazy Dave, forma parte de la magia del juego.</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">🎮</div><h3>Electronic Arts (EA)</h3><span class="rol">Editora actual / franquicia</span>
+      <p>EA compró PopCap en 2011 y desde entonces publica y mantiene la franquicia Plants vs. Zombies en PC, móvil y consolas. <a href="https://www.ea.com/es/games/plants-vs-zombies" target="_blank" rel="noopener">Página oficial ↗</a></p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">👥</div><h3>Todo el equipo de PopCap</h3><span class="rol">Desarrollo original</span>
+      <p>Productores, probadores, diseñadores de niveles y a todas las personas de PopCap que trabajaron durante más de 3 años en el juego original. ¡Gracias!</p>
+    </div></article>
+    <article class="credito rgb"><div class="rgb-interno">
+      <div class="avatar">❤️</div><h3>Los jugadores</h3><span class="rol">La comunidad</span>
+      <p>Gracias a millones de jugadores como tú, Plantas vs Zombies es uno de los juegos de defensa más queridos de todos los tiempos. 🧠🌻</p>
+    </div></article>
+  </div>
+  <div class="linea-tiempo" aria-label="Historia del juego">
+    <span><b>2001</b> · Insaniquarium, la inspiración de George Fan</span>
+    <span><b>2009</b> · PopCap publica Plantas vs Zombies</span>
+    <span><b>2011</b> · EA adquiere PopCap</span>
+    <span><b>Hoy</b> · La franquicia sigue en Windows, Android e iOS</span>
+  </div>
+  <p class="seccion-sub" style="margin-top:16px;font-size:.85rem">Créditos informativos sobre el juego original. Esta web es un sitio fan no oficial: todo el reconocimiento es para PopCap Games, EA y las personas citadas arriba.</p>
+</section>
+
+<footer>
+  <div class="footer-rgb"></div>
+  <p>🌻 PLANTAS.COM — Enciclopedia fan de Plants vs. Zombies 1.</p>
+  <p>Sitio fan no oficial, creado con fines de presentación. Plants vs. Zombies es marca de Electronic Arts / PopCap.
+  Todos los derechos de nombres y marcas pertenecen a sus respectivos propietarios.</p>
+  <p style="margin-top:10px">Hecho con bordes <span class="titulo-rgb"><b>RGB arcoíris</b></span> y ratón negro 🖱️🖤</p>
+</footer>
+
+<script>
+  // Ratón RGB ANIMADO: negro, con anillo que gira y cambia de color, movimiento suave y estela arcoíris
+  var raton = document.getElementById('cursorNegro');
+  var destinoX = -100, destinoY = -100, posX = -100, posY = -100;
+  var hue = 0, ultimaEstela = 0;
+  var reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('mousemove', function(e){
+    destinoX = e.clientX; destinoY = e.clientY;
+    hue = (hue + 4) % 360;
+    raton.style.filter = 'hue-rotate(' + hue + 'deg)';
+    // Estela arcoíris (con límite para no saturar la página)
+    var ahora = Date.now();
+    if (!reducirMovimiento && ahora - ultimaEstela > 35) {
+      ultimaEstela = ahora;
+      var estela = document.createElement('div');
+      estela.className = 'estela-rgb';
+      estela.style.left = e.clientX + 'px'; estela.style.top = e.clientY + 'px';
+      estela.style.background = 'hsl(' + hue + ',100%,60%)';
+      estela.style.boxShadow = '0 0 12px hsl(' + hue + ',100%,60%)';
+      document.body.appendChild(estela);
+      setTimeout(function(){ estela.remove(); }, 700);
+    }
+  });
+  // Movimiento suave tipo persecución
+  (function seguirRaton(){
+    posX += (destinoX - posX) * 0.35; posY += (destinoY - posY) * 0.35;
+    raton.style.left = posX + 'px'; raton.style.top = posY + 'px';
+    requestAnimationFrame(seguirRaton);
+  })();
+  // El ratón crece sobre elementos clicables (con delegación, funciona también en el mini-juego)
+  document.addEventListener('mouseover', function(e){
+    if (e.target.closest('a,button,details,summary,.celda,.semilla')) raton.classList.add('grande');
+  });
+  document.addEventListener('mouseout', function(e){
+    if (e.target.closest('a,button,details,summary,.celda,.semilla')) raton.classList.remove('grande');
+  });
+
+  // Mini-juego del jardín
+  var jardin = document.getElementById('jardin');
+  var mensaje = document.getElementById('mensajeJuego');
+  var actual = '🌻';
+  var soles = 200;
+  var costes = {'🌻':50,'🫛':100,'🥜':50,'🍒':150,'❄️':175};
+  for (var i = 0; i < 45; i++) {
+    var celda = document.createElement('div');
+    celda.className = 'celda';
+    celda.setAttribute('title','Plantar aquí');
+    (function(c){
+      c.addEventListener('click', function(){
+        var coste = costes[actual];
+        if (c.textContent) { mensaje.textContent = '⚠️ Esa casilla ya tiene una planta. Elige otra.'; return; }
+        if (soles < coste) { mensaje.textContent = '☀️ No tienes soles suficientes. Planta un 🌻 girasol primero.'; return; }
+        soles -= coste;
+        c.textContent = actual;
+        mensaje.textContent = '✅ ¡' + actual + ' plantado! Te quedan ' + soles + ' soles. ☀️';
+        if (soles >= 50) mensaje.textContent += ' El cielo dejó caer +25 soles ☀️';
+        soles += 25; // el cielo ayuda un poco
+      });
+    })(celda);
+    jardin.appendChild(celda);
+  }
+  document.querySelectorAll('.semilla').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.semilla').forEach(function(b){ b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      actual = btn.dataset.planta;
+      mensaje.textContent = '🌱 Semilla seleccionada: ' + actual + ' (' + costes[actual] + ' soles). Ahora toca una casilla.';
+    });
+  });
+
+  // Buscador y filtros de la enciclopedia PLANTAS.COM
+  (function(){
+    var search = document.getElementById('buscadorCatalogo');
+    var tabs = document.querySelectorAll('.filtro-catalogo');
+    var plantsBox = document.getElementById('catalogoPlantas');
+    var zombiesBox = document.getElementById('catalogoZombis');
+    var result = document.getElementById('resultadoCatalogo');
+    var current = 'plantas';
+    function filterCards(){
+      var query = (search.value || '').toLocaleLowerCase('es');
+      var box = current === 'plantas' ? plantsBox : zombiesBox;
+      var cards = box.querySelectorAll('.entrada-personaje');
+      var count = 0;
+      cards.forEach(function(card){
+        var show = card.dataset.name.indexOf(query) !== -1 || card.textContent.toLocaleLowerCase('es').indexOf(query) !== -1;
+        card.hidden = !show;
+        if(show) count++;
+      });
+      result.textContent = 'Mostrando ' + count + ' de ' + cards.length + (current === 'plantas' ? ' plantas.' : ' zombis.');
+    }
+    tabs.forEach(function(tab){
+      tab.addEventListener('click',function(){
+        current = tab.dataset.target;
+        tabs.forEach(function(t){t.classList.toggle('activo',t===tab);});
+        plantsBox.hidden = current !== 'plantas';
+        zombiesBox.hidden = current !== 'zombis';
+        search.value = '';
+        filterCards();
+      });
+    });
+    search.addEventListener('input',filterCards);
+    filterCards();
+  })();
+
+</script>
+<script>window.__CF$cv$params={r:'a6b708b5c878cf6f',t:'MTc5NzUyMjEwNw==',u:'01a2849c8b3d73f8860b7e05d8bd57d2',ut:'Cllw43H5atADbQ6u4L0XbJnNN723qM__0cJovEmRTJKkunFciQYcQzezxEyaQWXzaMHsygU04oKhOv54J29X6QmM5dzO9aY0bhOQGtqFzDCu4GpZrBEyLBX7zAu3iol2cQkHczG7kgHC8xgBbFGAGG_Hpaw-Y5CrzDZkuXQMD59l6rmWwwiBo7MeorMUdqf0_g',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6b708b5c878cf6f',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>
